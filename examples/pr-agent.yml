@@ -1,0 +1,34 @@
+# Optional. Review the model, repository settings and data policy before enabling.
+# https://docs.pr-agent.ai/installation/github/
+name: Optional AI review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions: {}
+jobs:
+  pr-agent:
+    if: >-
+      vars.ENABLE_PR_AGENT == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.sender.type != 'Bot' &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
+    steps:
+      - name: Review pull request
+        if: env.OPENAI_KEY != ''
+        uses: The-PR-Agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"

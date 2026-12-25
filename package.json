@@ -1,0 +1,37 @@
+{
+  "name": "dev-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Find direct references to TypeScript exports changed between two Git snapshots.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "bin": {
+    "dev-bot": "./dist/bin.js"
+  },
+  "scripts": {
+    "prebuild": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "npm run build && node scripts/bundle.mjs",
+    "analyze": "node dist/bin.js analyze",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "format": "prettier --write src tests scripts",
+    "format:check": "prettier --check src tests scripts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+  },
+  "dependencies": {
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.8.1",
+    "typescript-eslint": "^8.58.0",
+    "vitest": "^5.1.2"
+  }
+}

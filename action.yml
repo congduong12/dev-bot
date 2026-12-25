@@ -1,0 +1,13 @@
+name: dev-bot
+description: Report direct uses of exported TypeScript functions changed by a pull request
+inputs:
+  tsconfig:
+    description: Path to the TypeScript project relative to the Git root
+    required: false
+    default: tsconfig.json
+outputs:
+  report-dir:
+    description: Directory containing report.json and report.md on this runner
+runs:
+  using: node24
+  main: dist/action.js

@@ -1,0 +1,32 @@
+# Copy to .github/workflows/ in the consumer repository after publishing release/.
+name: TypeScript impact
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: dev-bot-impact-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Find direct references
+        id: impact
+        # Replace both placeholders. Use the full SHA of the published bundle.
+        uses: OWNER/dev-bot@RELEASE_COMMIT_SHA
+        with:
+          tsconfig: tsconfig.json
+      - name: Keep the full report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dev-bot-report
+          path: ${{ steps.impact.outputs.report-dir }}
