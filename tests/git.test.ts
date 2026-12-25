@@ -284,6 +284,9 @@ describe('Git to CLI integration', () => {
 
     // The parents of the link are unrelated to the repository and can contain links themselves.
     const directory = mkdtempSync(join(tmpdir(), 'dev-bot-link-'));
+    const originalDirectory = process.cwd();
+    // The working directory is protected too, so it must not contain the link.
+    process.chdir(repository);
     try {
       mkdirSync(join(directory, 'real/links'), { recursive: true });
       symlinkSync(join(directory, 'real'), join(directory, 'alias'));
@@ -294,6 +297,7 @@ describe('Git to CLI integration', () => {
       expect(await run(['analyze', ...args])).toBe(0);
       expect(existsSync(join(output, 'report.json'))).toBe(true);
     } finally {
+      process.chdir(originalDirectory);
       rmSync(directory, { recursive: true, force: true });
     }
   });
